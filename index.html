@@ -88,6 +88,26 @@
         border: 1px solid var(--obstacle-border);
         pointer-events: none;
       }
+
+      .obstacle--draggable {
+        pointer-events: auto;
+        cursor: grab;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        touch-action: none;
+      }
+
+      .obstacle-label {
+        font: 10px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: center;
+        user-select: none;
+        pointer-events: none;
+      }
     </style>
   </head>
   <body>
