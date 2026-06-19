@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Cave as an Agency Problem — Mirror Subject</title>
+    <style>
+      :root {
+        --paper: #f6f0e6;
+        --ink: #11100d;
+        --muted: #7a6e62;
+        --obstacle: #e4d9c8;
+        --obstacle-border: #cfc3b0;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html {
+        margin: 0;
+        padding: 0;
+        background: var(--paper);
+        color: var(--ink);
+        overflow-y: scroll;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+        cursor: default;
+        overscroll-behavior-x: none;
+      }
+
+      #progress-rail {
+        position: fixed;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        pointer-events: auto;
+        z-index: 100;
+      }
+
+      .progress-mark {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        padding: 5px 0;
+        margin: -5px 0;
+      }
+
+      .mark-line {
+        height: 2px;
+        background: var(--ink);
+        opacity: 0.18;
+        transition: opacity 220ms;
+        flex-shrink: 0;
+      }
+
+      .mark-label {
+        font: 11px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.10em;
+        color: var(--ink);
+        opacity: 0.22;
+        margin-left: 12px;
+        white-space: nowrap;
+        transition: opacity 220ms;
+        user-select: none;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 9px;
+      }
+
+      .mark-heading {
+        font: 10px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.05em;
+      }
+
+      /* Active */
+      .progress-mark.active .mark-line { opacity: 0.82; }
+      .progress-mark.active .mark-label { opacity: 0.62; }
+
+      /* Hover any mark → whole rail lifts */
+      #progress-rail:has(.progress-mark:hover) .mark-line { opacity: 0.28; }
+      #progress-rail:has(.progress-mark:hover) .mark-label { opacity: 0.42; }
+
+      /* Active stays bright within hovered rail */
+      #progress-rail:has(.progress-mark:hover) .progress-mark.active .mark-line { opacity: 0.86; }
+      #progress-rail:has(.progress-mark:hover) .progress-mark.active .mark-label { opacity: 0.70; }
+
+      /* Specifically hovered mark */
+      #progress-rail:has(.progress-mark:hover) .progress-mark:hover .mark-line { opacity: 0.68; }
+      #progress-rail:has(.progress-mark:hover) .progress-mark:hover .mark-label { opacity: 0.78; }
+
+      /* Active + hovered */
+      #progress-rail:has(.progress-mark:hover) .progress-mark.active:hover .mark-line { opacity: 0.92; }
+      #progress-rail:has(.progress-mark:hover) .progress-mark.active:hover .mark-label { opacity: 0.88; }
+
+      #stage {
+        position: relative;
+      }
+
+      .line {
+        position: absolute;
+        white-space: pre;
+        user-select: text;
+        cursor: text;
+      }
+
+      .line--title {
+        color: var(--ink);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .line--subtitle {
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      .line--byline {
+        color: var(--muted);
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      .line--body {
+        color: var(--ink);
+        font-weight: 450;
+        letter-spacing: 0.002em;
+      }
+
+      .line--muted {
+        color: var(--muted);
+        font-weight: 450;
+        letter-spacing: 0.002em;
+      }
+
+      .image-block {
+        position: absolute;
+        background: var(--paper);
+        border: 1px solid var(--obstacle-border);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 12px 14px;
+        overflow: hidden;
+      }
+
+      .image-photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center center;
+      }
+
+      .image-caption {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        user-select: none;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        gap: 0;
+        color: #fff;
+      }
+
+      .caption-part {
+        opacity: 0;
+        animation: dun 16s ease-in-out infinite;
+      }
+
+      .caption-part:nth-child(1) { animation-delay: 0s; }
+      .caption-part:nth-child(2) { animation-delay: 1.8s; }
+      .caption-part:nth-child(3) { animation-delay: 3.6s; }
+
+      @keyframes dun {
+        0%   { opacity: 0; }
+        8%   { opacity: 1; }
+        72%  { opacity: 1; }
+        84%  { opacity: 0; }
+        100% { opacity: 0; }
+      }
+
+      .obstacle {
+        position: absolute;
+        background: var(--obstacle);
+        border: 1px solid var(--obstacle-border);
+        pointer-events: none;
+      }
+
+      .obstacle--draggable {
+        pointer-events: auto;
+        cursor: grab;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        touch-action: none;
+      }
+
+      .obstacle-label {
+        font: 10px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: center;
+        user-select: none;
+        pointer-events: none;
+      }
+
+      .margin-photo {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .margin-photo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+      }
+
+      .margin-photo-placeholder {
+        width: 100%;
+        height: 100%;
+        background: var(--obstacle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font: 11px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+        user-select: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-rail">
+      <div class="progress-mark"><div class="mark-line" style="width:40px"></div><span class="mark-label"><span>I</span><span class="mark-heading">The Allegory</span></span></div>
+      <div class="progress-mark"><div class="mark-line" style="width:56px"></div><span class="mark-label"><span>II</span><span class="mark-heading">The Stack</span></span></div>
+      <div class="progress-mark"><div class="mark-line" style="width:36px"></div><span class="mark-label"><span>III</span><span class="mark-heading">Authorship</span></span></div>
+      <div class="progress-mark"><div class="mark-line" style="width:60px"></div><span class="mark-label"><span>IV</span><span class="mark-heading">Truth-as-Liberation</span></span></div>
+    </div>
+    <div id="stage"></div>
+    <script type="module" src="/src/reader/main.ts"></script>
+  </body>
+</html>

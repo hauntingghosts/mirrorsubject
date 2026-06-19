@@ -33,5 +33,5 @@ export function carveTextLineSlots(base: Interval, blocked: Interval[]): Interva
     }
     slots = next
   }
-  return slots.filter(s => s.right - s.left >= 24)
+  return slots.filter(s => s.right - s.left >= 50)
 }
